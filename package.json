@@ -1,0 +1,9 @@
+{
+  "name": "tatahandmadecreations",
+  "private": true,
+  "description": "App per la bancarella tata handmade creations: PWA + Google Apps Script",
+  "scripts": {
+    "test": "node --test tests/",
+    "build": "node scripts/build-gs.mjs"
+  }
+}
