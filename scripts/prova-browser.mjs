@@ -6,6 +6,11 @@ import { extname, join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { creaServer } from '../tests/server-harness.mjs';
+import { randomBytes } from 'node:crypto';
+
+// Password di prova generate a ogni esecuzione: nessuna credenziale scritta nel codice.
+const pwN = 'prova-' + randomBytes(8).toString('hex');
+const pwD = 'prova-' + randomBytes(8).toString('hex');
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -48,8 +53,8 @@ try {
   await clic(N, 'Primo accesso');
   await clic(N, 'Natascia');
   await scrivi(N, 'Codice ricevuto', srv.codiceAccesso('N'));
-  await scrivi(N, 'Nuova password', 'lana-rosa-123');
-  await scrivi(N, 'Conferma password', 'lana-rosa-123');
+  await scrivi(N, 'Nuova password', pwN);
+  await scrivi(N, 'Conferma password', pwN);
   await clic(N, 'Imposta password');
   await N.getByRole('heading', { name: 'Vendi' }).waitFor();
   ok(true, 'Natascia entra con il codice monouso');
@@ -100,8 +105,8 @@ try {
   await clic(Dp, 'Primo accesso');
   await clic(Dp, 'Daniele');
   await scrivi(Dp, 'Codice ricevuto', srv.codiceAccesso('D'));
-  await scrivi(Dp, 'Nuova password', 'bobina-nera-1');
-  await scrivi(Dp, 'Conferma password', 'bobina-nera-1');
+  await scrivi(Dp, 'Nuova password', pwD);
+  await scrivi(Dp, 'Conferma password', pwD);
   await clic(Dp, 'Imposta password');
   await Dp.getByRole('heading', { name: 'Le tue vendite' }).waitFor();
   await Dp.getByRole('navigation').getByRole('button', { name: 'Prodotti' }).click();

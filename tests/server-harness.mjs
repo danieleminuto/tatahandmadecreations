@@ -52,7 +52,7 @@ export function creaServer() {
   const codiceAccesso = id => sandbox.generaCodice(ctx(), id);
 
   /** Crea l'utente con password e restituisce un client che invia operazioni con UUID nuovi. */
-  const accedi = (id, password = 'password-' + id) => {
+  const accedi = (id, password = 'prova-' + crypto.randomBytes(8).toString('hex')) => {
     const cod = codiceAccesso(id);
     const r = chiama('codice', { utente: id, codice: cod, nuova: password, conferma: password });
     if (!r.ok) throw new Error(r.errore);
