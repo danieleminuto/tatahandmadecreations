@@ -7,6 +7,7 @@ import { creaServer } from './server-harness.mjs';
 
 const uid = () => crypto.randomUUID();
 // Password di prova generate a ogni esecuzione: nessuna credenziale scritta nel codice.
+const login = (s, utente, password) => s.chiama('accedi', { utente, password });
 const pw = () => 'prova-' + crypto.randomBytes(8).toString('hex');
 
 function pezzi(dati, prodotto, n) {
@@ -64,17 +65,17 @@ test('ACC-02 / TST-02 accesso, cambio password e sessioni', () => {
   const s = creaServer();
   const prima = pw(), nuova = pw(), diversa = pw(), sbagliata = pw();
   const N = s.accedi('N', prima);
-  assert.equal(s.chiama('accedi', { utente: 'N', password: sbagliata }).codice, 'CREDENZIALI');
-  assert.ok(s.chiama('accedi', { utente: 'N', password: prima }).ok);
-  assert.equal(s.chiama('accedi', { utente: 'X', password: pw() }).ok, false);
+  assert.equal(login(s, 'N', sbagliata).codice, 'CREDENZIALI');
+  assert.ok(login(s, 'N', prima).ok);
+  assert.equal(login(s, 'X', pw()).ok, false);
   // password attuale errata o conferma diversa: nessuna modifica
   assert.equal(N.chiama('password', { attuale: sbagliata, nuova: nuova, conferma: nuova }).codice, 'PASSWORD');
   assert.equal(N.chiama('password', { attuale: prima, nuova: nuova, conferma: diversa }).codice, 'PASSWORD');
   assert.equal(N.chiama('password', { attuale: prima, nuova: 'corta', conferma: 'corta' }).codice, 'PASSWORD');
   const r = N.chiama('password', { attuale: prima, nuova: nuova, conferma: nuova });
   assert.ok(r.ok);
-  assert.equal(s.chiama('accedi', { utente: 'N', password: prima }).ok, false, 'la vecchia password non funziona più');
-  assert.ok(s.chiama('accedi', { utente: 'N', password: nuova }).ok);
+  assert.equal(login(s, 'N', prima).ok, false, 'la vecchia password non funziona più');
+  assert.ok(login(s, 'N', nuova).ok);
   assert.equal(N.chiama('dati', {}).codice, 'SESSIONE', 'le altre sessioni sono invalidate');
   assert.ok(s.client(r.gettone).dati());
   // gettone manomesso
@@ -91,8 +92,8 @@ test('SIC-01 blocco dopo troppi tentativi e codici monouso', () => {
   const s = creaServer();
   const giusta = pw();
   s.accedi('D', giusta);
-  for (let i = 0; i < 5; i++) assert.equal(s.chiama('accedi', { utente: 'D', password: pw() }).codice, 'CREDENZIALI');
-  assert.equal(s.chiama('accedi', { utente: 'D', password: giusta }).codice, 'BLOCCATO');
+  for (let i = 0; i < 5; i++) assert.equal(login(s, 'D', pw()).codice, 'CREDENZIALI');
+  assert.equal(login(s, 'D', giusta).codice, 'BLOCCATO');
   const cod = s.codiceAccesso('N');
   const p1 = pw(), p2 = pw(), p3 = pw();
   assert.ok(s.chiama('codice', { utente: 'N', codice: cod, nuova: p1, conferma: p1 }).ok);
