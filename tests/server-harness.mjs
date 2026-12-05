@@ -81,8 +81,9 @@ export function creaServer() {
     return c;
   };
 
+  const gestisci = req => JSON.parse(JSON.stringify(sandbox.gestisciRichiesta(ctx(), JSON.parse(JSON.stringify(req)))));
   return {
-    sandbox, chiama, accedi, client, codiceAccesso, dati, foto,
+    sandbox, chiama, gestisci, accedi, client, codiceAccesso, dati, foto,
     ctx, avanza: ms => { orologio += ms; },
     integrita: () => [...sandbox.verificaIntegrita(ctx().db)],
     pbkdf2: (pw, salt, it) => sandbox.pbkdf2(p, pw, salt, it),
