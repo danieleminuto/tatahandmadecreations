@@ -5,7 +5,7 @@ import { Impostazioni, leggiApiDaLink, validaApi, Sessione, chiamaServer, Errore
 const T = window.TataCore;
 const eur = c => T.formatEuro(c);
 const NOMI = { D: 'Daniele', N: 'Natascia' };
-const VERSIONE = '1.0.0';
+const VERSIONE = '1.0.1';
 
 // ------------------------------------------------------------------ stato
 
@@ -48,7 +48,6 @@ const ICONE = {
   conti: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h2"/></svg>',
   D: '<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M20 5l13 7.5v15L20 35 7 27.5v-15z"/><path d="M7 12.5L20 20l13-7.5M20 20v15"/></svg>',
   N: '<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="20" cy="20" r="14"/><path d="M8 15c8 1 15 6 19 16M12 9c7 3 12 9 14 21M7 23c7-2 14-1 21 4M24 7c-1 6 2 11 9 14"/></svg>',
-  logo: '<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="2" y="2" width="40" height="40" rx="12" fill="#1c1917"/><circle cx="17" cy="22" r="7" fill="none" stroke="#f9a8d4" stroke-width="2.5"/><path d="M12 19c4 1 7 4 9 8M13 25c3-1 6-1 9 1" stroke="#f9a8d4" stroke-width="1.6" fill="none"/><path d="M27 15l7 4v8l-7 4-7-4v-8z" fill="none" stroke="#93c5fd" stroke-width="2.2" stroke-linejoin="round"/></svg>',
 };
 
 function chip(etichetta, attivo, az, dati = {}) {
@@ -862,7 +861,7 @@ function vProfilo() {
 // ------------------------------------------------------------------ accesso
 
 function schermoCollegamento() {
-  return `<div class="accesso"><div class="logo">${ICONE.logo}<div>tata handmade<br><span>creations</span></div></div>
+  return `<div class="accesso"><img class="logo" src="icons/logo.jpg" alt="Tata handmade creations">
     <h1>Collegamento</h1>
     <p class="tenue">Apri il link ricevuto da Natascia, oppure incolla qui l'indirizzo del collegamento (inizia con https://script.google.com/).</p>
     ${campo('f-api', 'Indirizzo del collegamento', F('api'), { tipo: 'url', segnaposto: 'https://script.google.com/macros/s/…/exec' })}
@@ -873,7 +872,7 @@ function schermoCollegamento() {
 function schermoAccesso() {
   const a = S.accesso;
   const pend = a.pendenti ? `<div class="messaggio avviso">Ci sono vendite sul telefono non ancora inviate: accedi di nuovo come ${esc(NOMI[a.utente])} per inviarle.</div>` : '';
-  return `<div class="accesso"><div class="logo">${ICONE.logo}<div>tata handmade<br><span>creations</span></div></div>
+  return `<div class="accesso"><img class="logo" src="icons/logo.jpg" alt="Tata handmade creations">
     <h1>Chi sei?</h1>
     <div class="chi"><button class="N" aria-pressed="${a.utente === 'N'}" data-az="chi" data-v="N"><strong>Natascia</strong><span>Filati e crochet</span></button>
       <button class="D" aria-pressed="${a.utente === 'D'}" data-az="chi" data-v="D"><strong>Daniele</strong><span>Stampa 3D</span></button></div>
@@ -1215,7 +1214,7 @@ function render() {
     app.innerHTML = Impostazioni.api ? schermoAccesso() : schermoCollegamento();
   } else {
     if (!S.sess.dati) {
-      app.innerHTML = `<div class="accesso"><div class="logo">${ICONE.logo}<div>tata handmade<br><span>creations</span></div></div>
+      app.innerHTML = `<div class="accesso"><img class="logo" src="icons/logo.jpg" alt="Tata handmade creations">
         <p class="tenue">${S.msg ? esc(S.msg.testo) : 'Scarico i dati…'}</p><button class="btn" data-az="sincronizza">Riprova</button><button class="link" data-az="esci">Esci</button></div>`;
       return;
     }

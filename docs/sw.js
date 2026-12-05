@@ -1,8 +1,8 @@
 // Service worker: l'app funziona anche senza rete (OFF-02). I dati NON passano di qui:
 // le chiamate al server Google non vengono mai messe in cache.
-const VERSIONE = 'tata-v1.0.0';
+const VERSIONE = 'tata-v1.0.1';
 const FILE = ['./', 'index.html', 'css/app.css', 'js/core.js', 'js/locale.js', 'js/dati.js', 'js/app.js',
-  'manifest.webmanifest', 'icons/icona.svg', 'icons/icona-192.png', 'icons/apple-touch-icon.png'];
+  'manifest.webmanifest', 'icons/logo.jpg', 'icons/favicon-64.png', 'icons/icona-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSIONE).then(c => c.addAll(FILE)).then(() => self.skipWaiting()));
