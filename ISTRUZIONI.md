@@ -94,6 +94,7 @@ La prima volta serve la rete. Poi le vendite funzionano anche senza.
 
 | Problema | Cosa fare |
 |---|---|
+| Al primo accesso "Il server di Google non ha accettato la richiesta" (o "non con i dati dell'app"), con internet funzionante | Quasi sempre è il collegamento. Apps Script › **Esegui il deployment › Gestisci deployment**: *Chi ha accesso* deve essere **Chiunque** (non "Chiunque con un account Google") e l'**URL app web** deve finire con `/exec` (quello con `/dev` è solo di prova). Prova: apri quell'URL in una finestra in incognito; deve comparire *il collegamento funziona*. Se chiede di accedere a Google, l'accesso è sbagliato. Se hai modificato il codice, crea una **Nuova versione** del deployment. Poi nell'app tocca **Cambia collegamento** e incolla l'URL giusto, oppure rigenera il link con il menu **4. Link per i telefoni**. |
 | Password dimenticata | Natascia genera un nuovo codice dal menu del Foglio; il vecchio accesso smette subito di funzionare su tutti i telefoni. |
 | Una vendita è "Da verificare" | Due telefoni hanno venduto lo stesso pezzo, o mancava in magazzino. Storico › la vendita › **Risolvi**: assegnala ai pezzi disponibili (vedi prima costi e quote) oppure annullala con un motivo. L'incasso non si perde. |
 | "Serve la connessione" | Prodotti, materiali, resi e conti si registrano solo online. Riprova: la stessa operazione non viene mai registrata due volte. |

@@ -1,11 +1,11 @@
 // tata handmade creations — interfaccia dell'app (Vendi, Prodotti, Conti).
 import * as L from './locale.js';
-import { Impostazioni, leggiApiDaLink, validaApi, Sessione, chiamaServer, ErroreRete, nuovoId, chiediSpazioPersistente } from './dati.js';
+import { Impostazioni, leggiApiDaLink, validaApi, eIndirizzoDiProva, Sessione, chiamaServer, ErroreRete, nuovoId, chiediSpazioPersistente } from './dati.js';
 
 const T = window.TataCore;
 const eur = c => T.formatEuro(c);
 const NOMI = { D: 'Daniele', N: 'Natascia' };
-const VERSIONE = '1.0.1';
+const VERSIONE = '1.0.2';
 
 // ------------------------------------------------------------------ stato
 
@@ -884,6 +884,7 @@ function schermoAccesso() {
     ${S.msg ? `<div class="messaggio ${S.msg.tipo}" role="alert">${esc(S.msg.testo)}</div>` : ''}
     <button class="btn primario" data-az="${a.codice ? 'usaCodice' : 'entra'}" ${S.occupato ? 'disabled' : ''}>${S.occupato ? 'Attendi…' : a.codice ? 'Imposta password ed entra' : 'Entra'}</button>
     <button class="link" data-az="modoCodice">${a.codice ? 'Ho già la password' : 'Primo accesso o password dimenticata?'}</button>
+    ${S.msg?.tipo === 'errore' && !a.pendenti ? '<button class="link" data-az="cambiaCollegamento">Cambia collegamento</button>' : ''}
     <div class="tenue piccolo" style="margin-top:auto;text-align:center">Solo due account. Nessuna registrazione.</div></div>`;
 }
 
@@ -894,8 +895,18 @@ async function entra(azione, dati) {
     await avviaSessione(r.utente.id, { gettone: r.gettone, scade: r.scade });
   } catch (e) {
     S.occupato = false;
-    avvisa(e instanceof ErroreRete ? 'Nessuna connessione con il server: il primo accesso richiede la rete.' : e.message, 'errore');
+    avvisa(e instanceof ErroreRete ? spiegaErroreRete(e) : e.message, 'errore');
   }
+}
+
+/** Messaggio comprensibile per chi deve controllare il collegamento (Natascia, dal Foglio). */
+function spiegaErroreRete(e) {
+  if (e.tipo === 'offline') return 'Il telefono non è connesso a internet: il primo accesso richiede la rete.';
+  if (e.tipo === 'tempo') return 'Il server non ha risposto in tempo. Riprova tra poco.';
+  const consiglio = 'Controlla nel Foglio: Apps Script › Esegui il deployment › Gestisci deployment. ' +
+    'L\'accesso deve essere "Chiunque" e l\'indirizzo deve finire con /exec. Poi tocca "Cambia collegamento" qui sotto e incollalo.';
+  if (e.tipo === 'risposta') return e.message + ' (deployment non aggiornato o script non autorizzato). ' + consiglio;
+  return e.message + '. ' + consiglio;
 }
 
 async function avviaSessione(utente, sessione) {
@@ -1149,7 +1160,7 @@ const AZ = {
     S.sess = null; S.accesso = { utente: u, codice: false }; S.msg = null;
     render();
   },
-  cambiaCollegamento: () => { if (S.sess?.inSospeso().length) return avvisa('Prima invia le vendite in attesa.', 'errore'); Impostazioni.api = ''; S.sess = null; render(); },
+  cambiaCollegamento: () => { if (S.sess?.inSospeso().length) return avvisa('Prima invia le vendite in attesa.', 'errore'); Impostazioni.api = ''; S.sess = null; S.msg = null; render(); },
   // accesso
   chi: d => { if (S.accesso.bloccato && S.accesso.pendenti && d.v !== S.accesso.utente) return avvisa(`Prima invia le vendite di ${NOMI[S.accesso.utente]}.`, 'errore'); S.accesso.utente = d.v; S.msg = null; render(); },
   modoCodice: () => { S.accesso.codice = !S.accesso.codice; S.msg = null; render(); },
@@ -1162,6 +1173,7 @@ const AZ = {
   },
   salvaApi: () => {
     const v = (F('api') || '').trim();
+    if (eIndirizzoDiProva(v)) return avvisa('Questo è l\'indirizzo di prova (finisce con /dev) e dai telefoni non funziona. Usa quello che finisce con /exec: Apps Script › Esegui il deployment › Gestisci deployment › URL app web.', 'errore');
     if (!validaApi(v)) return avvisa('Indirizzo non valido: deve iniziare con https://script.google.com/', 'errore');
     Impostazioni.api = v; S.form = {}; S.msg = null; render();
   },
@@ -1297,6 +1309,7 @@ setInterval(() => {
 
 async function avvio() {
   leggiApiDaLink();
+  if (eIndirizzoDiProva(Impostazioni.api)) Impostazioni.api = ''; // salvato da una versione precedente: non può funzionare
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   const u = Impostazioni.ultimoUtente;
   const sess = u && Impostazioni.sessione(u);
