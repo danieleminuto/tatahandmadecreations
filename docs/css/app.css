@@ -149,3 +149,12 @@ details > summary { cursor: pointer; font-weight: 600; min-height: 36px; display
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .scheda.riga { flex-direction: row; }
 .totali details > div { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; }
+
+/* Conti di Natascia: guadagni */
+.saldo.guadagni { background: var(--ok); color: var(--ok-scuro); }
+.saldo .cifra.grande { font-size: 44px; line-height: 1.1; }
+.barra-quote { height: 12px; border-radius: 6px; overflow: hidden; display: flex; background: var(--bordo); }
+.barra-quote .propri, .quadretto.propri { background: var(--n); }
+.barra-quote .meta, .quadretto.meta { background: #f9a8d4; }
+.quadretto { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
+.btn.apri { justify-content: space-between; min-height: 56px; }

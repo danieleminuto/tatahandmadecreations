@@ -151,10 +151,20 @@ function codiceNatascia() { mostraCodice('N'); }
 function codiceDaniele() { mostraCodice('D'); }
 
 function mostraLink() {
-  var url = ScriptApp.getService().getUrl();
+  var props = PropertiesService.getScriptProperties();
   var ui = SpreadsheetApp.getUi();
-  if (!url) { ui.alert('Prima pubblica lo script come app web (Esegui il deployment › Nuovo deployment).'); return; }
-  var app = PropertiesService.getScriptProperties().getProperty('INDIRIZZO_APP') || INDIRIZZO_APP_PREDEFINITO;
+  // getUrl() da un foglio può dare l'indirizzo di prova (…/dev), che dai telefoni non funziona.
+  var url = props.getProperty('INDIRIZZO_COLLEGAMENTO') || ScriptApp.getService().getUrl() || '';
+  if (!/\/exec$/.test(url)) {
+    var r = ui.prompt('Indirizzo del collegamento',
+      'Apri Apps Script › Esegui il deployment › Gestisci deployment e copia "URL app web" (finisce con /exec). ' +
+      'Controlla che "Chi ha accesso" sia "Chiunque". Incollalo qui:', ui.ButtonSet.OK_CANCEL);
+    if (r.getSelectedButton() !== ui.Button.OK) return;
+    url = String(r.getResponseText() || '').trim();
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) { ui.alert('Indirizzo non valido: deve iniziare con https://script.google.com/ e finire con /exec.'); return; }
+    props.setProperty('INDIRIZZO_COLLEGAMENTO', url);
+  }
+  var app = props.getProperty('INDIRIZZO_APP') || INDIRIZZO_APP_PREDEFINITO;
   ui.alert('Link da aprire sui telefoni (una volta sola):\n\n' + app + '#api=' + encodeURIComponent(url) +
     '\n\nSe l\'app chiede il "collegamento", incolla questo indirizzo:\n\n' + url);
 }

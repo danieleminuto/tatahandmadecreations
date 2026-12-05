@@ -87,13 +87,14 @@ La prima volta serve la rete. Poi le vendite funzionano anche senza.
 
 - **Vendi** (Natascia): tocca i prodotti, apri il carrello, scegli sconto e pagamento, **Conferma vendita**. Senza rete la vendita resta sul telefono (in alto si vede *Offline · 1*) e parte da sola quando la rete torna.
 - **Prodotti**: *Materiali* (acquisti e rimanenze), *Produzione* (pezzi fatti), *+ Nuovo prodotto* (Oggetto → Costi → Prezzo).
-- **Conti**: saldo tra voi due, versamenti (Natascia), abbuoni (Daniele), spese, mercatini, resoconti ed esportazione per Excel.
+- **Conti**: Natascia vede prima i suoi guadagni (mese, mese scorso, da sempre) e con **Quanto devo a Daniele** il saldo e i versamenti; Daniele vede il saldo e gli abbuoni. Da lì anche spese, mercatini, resoconti ed esportazione per Excel.
 - **Prima di uscire o cambiare telefono** controlla che non ci siano vendite in attesa: quelle esistono solo sul telefono finché non vengono inviate.
 
 ## Se qualcosa non va
 
 | Problema | Cosa fare |
 |---|---|
+| Al primo accesso "Il server di Google non ha accettato la richiesta" (o "non con i dati dell'app"), con internet funzionante | Quasi sempre è il collegamento. Apps Script › **Esegui il deployment › Gestisci deployment**: *Chi ha accesso* deve essere **Chiunque** (non "Chiunque con un account Google") e l'**URL app web** deve finire con `/exec` (quello con `/dev` è solo di prova). Prova: apri quell'URL in una finestra in incognito; deve comparire *il collegamento funziona*. Se chiede di accedere a Google, l'accesso è sbagliato. Se hai modificato il codice, crea una **Nuova versione** del deployment. Poi nell'app tocca **Cambia collegamento** e incolla l'URL giusto, oppure rigenera il link con il menu **4. Link per i telefoni**. |
 | Password dimenticata | Natascia genera un nuovo codice dal menu del Foglio; il vecchio accesso smette subito di funzionare su tutti i telefoni. |
 | Una vendita è "Da verificare" | Due telefoni hanno venduto lo stesso pezzo, o mancava in magazzino. Storico › la vendita › **Risolvi**: assegnala ai pezzi disponibili (vedi prima costi e quote) oppure annullala con un motivo. L'incasso non si perde. |
 | "Serve la connessione" | Prodotti, materiali, resi e conti si registrano solo online. Riprova: la stessa operazione non viene mai registrata due volte. |

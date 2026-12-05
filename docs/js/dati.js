@@ -16,11 +16,17 @@ export function leggiApiDaLink() {
   const m = location.hash.match(/api=([^&]+)/);
   if (!m) return false;
   const url = decodeURIComponent(m[1]);
-  if (validaApi(url)) { Impostazioni.api = url; history.replaceState(null, '', location.pathname); return true; }
+  history.replaceState(null, '', location.pathname);
+  if (validaApi(url)) { Impostazioni.api = url; return true; }
   return false;
 }
+/** Solo l'indirizzo pubblicato (…/exec): quello di prova (…/dev) richiede l'accesso Google e dai telefoni fallisce. */
 export function validaApi(url) {
-  return /^https:\/\/script\.google(usercontent)?\.com\/.+/.test(String(url || '').trim());
+  const u = String(url || '').trim();
+  return /^https:\/\/script\.google(usercontent)?\.com\/.+/.test(u) && !eIndirizzoDiProva(u);
+}
+export function eIndirizzoDiProva(url) {
+  return /\/dev\/?(\?.*)?$/.test(String(url || '').trim());
 }
 
 // ------------------------------------------------------------------ IndexedDB
@@ -70,7 +76,10 @@ export async function chiediSpazioPersistente() {
 
 // ------------------------------------------------------------------ server
 
-export class ErroreRete extends Error {}
+/** Il server non ha dato una risposta dell'app. tipo: offline | tempo | bloccato | risposta | http */
+export class ErroreRete extends Error {
+  constructor(messaggio, tipo) { super(messaggio); this.tipo = tipo || 'bloccato'; }
+}
 export class ErroreServer extends Error {
   constructor(r) { super(r.errore || 'Errore del server'); this.codice = r.codice; }
 }
@@ -85,11 +94,17 @@ export async function chiamaServer(azione, dati, gettone, attesaMs = 30000) {
     // text/plain evita la richiesta preliminare CORS, che Apps Script non gestisce
     const r = await fetch(api, { method: 'POST', body: JSON.stringify({ azione, dati, gettone }),
       headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', signal: ctrl.signal, cache: 'no-store' });
-    if (!r.ok) throw new ErroreRete('Server non raggiungibile (' + r.status + ')');
-    risposta = await r.json();
+    if (!r.ok) throw new ErroreRete('Server non raggiungibile (errore ' + r.status + ')', 'http');
+    const testo = await r.text();
+    try { risposta = JSON.parse(testo); } catch {
+      throw new ErroreRete('Il collegamento risponde, ma non con i dati dell\'app', 'risposta');
+    }
   } catch (e) {
     if (e instanceof ErroreRete) throw e;
-    throw new ErroreRete(e.name === 'AbortError' ? 'Il server non ha risposto in tempo' : 'Nessuna connessione con il server');
+    if (e.name === 'AbortError') throw new ErroreRete('Il server non ha risposto in tempo', 'tempo');
+    if (navigator.onLine === false) throw new ErroreRete('Il telefono non è connesso a internet', 'offline');
+    // Il browser blocca la risposta: di solito Google chiede di accedere (accesso non "Chiunque" o indirizzo sbagliato).
+    throw new ErroreRete('Il server di Google non ha accettato la richiesta', 'bloccato');
   } finally { clearTimeout(timer); }
   if (!risposta.ok) throw new ErroreServer(risposta);
   return risposta;

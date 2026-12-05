@@ -122,6 +122,35 @@ export function resoconto(dati, filtro = {}) {
   return { incassi, costo, margine: incassi - costo, spese, quoteD, quoteN, pezzi };
 }
 
+/**
+ * Guadagni di Natascia (quote QN) nel periodo, prima delle spese separate.
+ * propri: incasso dei suoi prodotti (QN = P); costoPropri: costo dei materiali di quei pezzi;
+ * meta: la sua metà di margine sui prodotti di Daniele. vendite: le vendite con una sua quota, dalla più recente.
+ */
+export function guadagniNatascia(dati, filtro = {}) {
+  const dentro = d => (!filtro.dal || d >= filtro.dal) && (!filtro.al || d <= filtro.al);
+  let propri = 0, costoPropri = 0, meta = 0;
+  const vendite = [];
+  (dati.vendite || []).forEach(v => {
+    if (v.stato !== 'contabilizzata' && v.stato !== 'stornata') return;
+    if (!dentro(v.data)) return;
+    let quota = 0;
+    const nomi = [];
+    (v.righe || []).forEach(r => {
+      const pz = pezziValidi(r);
+      if (!pz.length) return;
+      pz.forEach(x => {
+        quota += x.QN;
+        if (r.autore === 'N') { propri += x.QN; costoPropri += x.C; } else meta += x.QN;
+      });
+      nomi.push(r.nome + (pz.length > 1 ? ' ×' + pz.length : ''));
+    });
+    if (nomi.length) vendite.push({ id: v.id, numero: v.numero, data: v.data, mercatino: v.mercatino, nomi, quota, creato: v.creato });
+  });
+  vendite.sort((a, b) => (a.data < b.data ? 1 : a.data > b.data ? -1 : (b.numero || 0) - (a.numero || 0)));
+  return { propri, costoPropri, meta, totale: propri + meta, vendite };
+}
+
 /** Valore delle giacenze di prodotti finiti al costo congelato. */
 export function valoreMagazzino(dati) {
   let pezzi = 0, valore = 0;
