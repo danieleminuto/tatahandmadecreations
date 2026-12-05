@@ -3,7 +3,7 @@
   --d: #1d4ed8; --d-chiaro: #dbeafe; --d-scuro: #1e3a8a;
   --n: #be185d; --n-chiaro: #fce7f3; --n-scuro: #831843;
   --ok: #dcfce7; --ok-scuro: #14532d; --avviso: #fef3c7; --avviso-scuro: #78350f; --errore: #fee2e2; --errore-scuro: #7f1d1d;
-  --raggio: 14px;
+  --raggio: 14px; --marchio: #1359b8; --marchio-chiaro: #e3edfb;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -13,7 +13,7 @@ body {
 }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-:focus-visible { outline: 3px solid #7c3aed; outline-offset: 2px; }
+:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 #app { display: flex; flex-direction: column; height: 100dvh; max-width: 640px; margin: 0 auto; position: relative; }
 
 header.barra {
@@ -34,7 +34,7 @@ header.barra h1 { font-size: 20px; margin: 0; flex: 1; white-space: nowrap; over
 main { flex: 1; overflow-y: auto; padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 14px; -webkit-overflow-scrolling: touch; }
 nav.schede { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--bordo); padding-bottom: env(safe-area-inset-bottom); background: #fff; }
 nav.schede button { height: 60px; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: 600; color: #78716c; }
-nav.schede button[aria-current="page"] { color: var(--testo); }
+nav.schede button[aria-current="page"] { color: var(--marchio); }
 nav.schede svg { width: 24px; height: 24px; }
 
 .messaggio { border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 500; }
@@ -56,7 +56,7 @@ input[type="checkbox"] { width: 22px; min-height: 22px; height: 22px; margin: 0;
 .spazio { justify-content: space-between; }
 
 .btn { min-height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--bordo2); background: #fff; font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-.btn.primario { background: var(--testo); color: #fff; border-color: var(--testo); min-height: 52px; font-size: 16px; }
+.btn.primario { background: var(--marchio); color: #fff; border-color: var(--marchio); min-height: 52px; font-size: 16px; }
 .btn.pieno { width: 100%; }
 .btn.piccolo { min-height: 36px; padding: 0 12px; font-size: 14px; border-radius: 10px; }
 .btn.pericolo { color: var(--errore-scuro); border-color: #fca5a5; }
@@ -65,7 +65,7 @@ input[type="checkbox"] { width: 22px; min-height: 22px; height: 22px; margin: 0;
 
 .chip-gruppo { display: flex; gap: 8px; flex-wrap: wrap; }
 .chip { min-height: 36px; padding: 0 14px; border-radius: 999px; font-weight: 600; font-size: 14px; background: #fff; border: 1px solid var(--bordo2); }
-.chip[aria-pressed="true"] { background: var(--testo); color: #fff; border-color: var(--testo); }
+.chip[aria-pressed="true"] { background: var(--marchio); color: #fff; border-color: var(--marchio); }
 
 .scheda { border: 1px solid var(--bordo); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: #fff; }
 .scheda.grigia { background: var(--grigio); border-color: var(--grigio); }
@@ -121,7 +121,7 @@ details > summary { cursor: pointer; font-weight: 600; min-height: 36px; display
 .passi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .passi div { font-size: 13px; color: var(--tenue); font-weight: 500; }
 .passi div::before { content: ""; display: block; height: 4px; border-radius: 2px; background: var(--bordo); margin-bottom: 6px; }
-.passi div.fatto::before { background: var(--testo); }
+.passi div.fatto::before { background: var(--marchio); }
 .passi div.attivo { color: var(--testo); font-weight: 700; }
 .ripartizione { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--bordo); }
 .ripartizione span:first-child { background: var(--d); }
@@ -136,9 +136,8 @@ details > summary { cursor: pointer; font-weight: 600; min-height: 36px; display
 .schede-interne button[aria-pressed="true"] { background: #fff; color: var(--testo); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
 
 .accesso { flex: 1; display: flex; flex-direction: column; padding: 40px 24px 28px; gap: 18px; overflow-y: auto; }
-.logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; line-height: 1.1; }
-.logo span { font-weight: 500; color: var(--tenue); font-size: 15px; }
-.accesso h1 { margin: 8px 0 0; font-size: 34px; line-height: 1.05; letter-spacing: -0.02em; }
+.logo { display: block; width: min(260px, 70%); height: auto; align-self: center; }
+.accesso h1 { margin: 0; font-size: 34px; line-height: 1.05; letter-spacing: -0.02em; }
 .chi { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .chi button { height: 104px; border-radius: 18px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding: 14px; text-align: left; border: 2px solid transparent; }
 .chi button strong { font-size: 20px; }
