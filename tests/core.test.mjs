@@ -241,3 +241,10 @@ test('Formati italiani', () => {
 test('JSON canonico indipendente dall\'ordine delle chiavi', () => {
   assert.equal(T.jsonCanonico({ b: 1, a: [2, { d: 1, c: 2 }] }), T.jsonCanonico({ a: [2, { c: 2, d: 1 }], b: 1 }));
 });
+
+test('apps-script/Codice.gs è aggiornato rispetto ai sorgenti', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { componiCodice } = await import('../scripts/build-gs.mjs');
+  const attuale = readFileSync(new URL('../apps-script/Codice.gs', import.meta.url), 'utf8');
+  assert.equal(attuale, componiCodice(), 'Esegui: node scripts/build-gs.mjs');
+});
