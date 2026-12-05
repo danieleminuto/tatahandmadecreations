@@ -5,7 +5,7 @@ import { Impostazioni, leggiApiDaLink, validaApi, eIndirizzoDiProva, Sessione, c
 const T = window.TataCore;
 const eur = c => T.formatEuro(c);
 const NOMI = { D: 'Daniele', N: 'Natascia' };
-const VERSIONE = '1.0.2';
+const VERSIONE = '1.1.0';
 
 // ------------------------------------------------------------------ stato
 
@@ -42,6 +42,7 @@ const numIt = (n, d = 3) => T.formatNumero(n, d);
 const unitaPrezzo = m => (m.unita === 'g' ? '€/kg' : '€/pz');
 
 const ICONE = {
+  avanti: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
   indietro: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
   vendi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
   prodotti: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5L12 12l8-4.5M12 12v9"/></svg>',
@@ -78,9 +79,9 @@ function errore(e) {
 }
 
 const GENITORE = { carrello: 'vendi', storico: 'vendi', vendita: 'storico', reso: 'vendita', risolvi: 'vendita', prodotto: 'prodotti',
-  nuovo: 'prodotti', materiali: 'prodotti', produzione: 'prodotti', spese: 'conti', profilo: 'vendi' };
+  nuovo: 'prodotti', materiali: 'prodotti', produzione: 'prodotti', spese: 'conti', debito: 'conti', profilo: 'vendi' };
 const GRUPPO = { vendi: 'V', carrello: 'V', storico: 'V', vendita: 'V', reso: 'V', risolvi: 'V', prodotti: 'P', prodotto: 'P', nuovo: 'P',
-  materiali: 'P', produzione: 'P', conti: 'C', spese: 'C', profilo: '' };
+  materiali: 'P', produzione: 'P', conti: 'C', spese: 'C', debito: 'C', profilo: '' };
 
 function vai(nome, param = {}, { form = {} } = {}) {
   S.storia.push({ vista: S.vista, form: S.form });
@@ -722,6 +723,60 @@ const TIPI_MOV = { quota: 'Quota vendita', versamento: 'Versamento', abbuono: 'A
   storno_versamento: 'Storno versamento', storno_abbuono: 'Storno abbuono', storno_iniziale: 'Storno saldo iniziale' };
 
 function vConti() {
+  return isN() ? vGuadagni() : vSaldo();
+}
+
+const MESI = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
+
+/** Periodi per i guadagni: questo mese, il mese scorso, da sempre. */
+function periodiGuadagni() {
+  const [a, m] = L.oggi().split('-').map(Number);
+  const mese = (anno, mm) => {
+    const fine = new Date(Date.UTC(anno, mm, 0)).getUTCDate();
+    const p = `${anno}-${String(mm).padStart(2, '0')}`;
+    return { dal: p + '-01', al: p + '-' + String(fine).padStart(2, '0'), nome: MESI[mm - 1] };
+  };
+  const prec = m === 1 ? mese(a - 1, 12) : mese(a, m - 1);
+  return { mese: mese(a, m), prec, sempre: { nome: 'Da sempre' } };
+}
+
+/** Conti di Natascia: prima i suoi guadagni, il debito verso Daniele su richiesta. */
+function vGuadagni() {
+  const periodi = periodiGuadagni();
+  const per = F('periodo', 'mese');
+  const P = periodi[per] || periodi.mese;
+  const g = L.guadagniNatascia(D(), P);
+  const pct = v => (g.totale > 0 ? (v / g.totale * 100).toFixed(2) : 0) + '%';
+  const limite = Number(F('limiteG', 10)) || 10;
+  const inCoda = S.sess.coda.length;
+  const daVerif = D().vendite.filter(v => v.stato === 'da_verificare').length;
+  return {
+    titolo: 'Conti',
+    corpo: `<div class="chip-gruppo">${Object.entries(periodi).map(([k, p]) => chip(p.nome, per === k, 'periodo', { v: k })).join('')}</div>
+      <div class="saldo guadagni"><span class="forte">I tuoi guadagni · ${esc(P.nome.toLowerCase())}</span><span class="cifra grande num">${eur(g.totale)}</span>
+        <span class="piccolo">La tua parte degli incassi, prima delle spese di stand e viaggi.</span>
+        ${inCoda ? `<span class="piccolo">Le vendite ancora sul telefono non sono incluse.</span>` : ''}
+        ${daVerif ? `<span class="piccolo">${daVerif} vendite da verificare non sono incluse.</span>` : ''}</div>
+      <div class="scheda"><h2>Da dove arrivano</h2>
+        <div class="barra-quote" aria-hidden="true"><span class="propri" style="width:${pct(g.propri)}"></span><span class="meta" style="width:${pct(g.meta)}"></span></div>
+        <div class="riga spazio"><span class="riga"><span class="quadretto propri"></span>I tuoi prodotti</span><span class="num forte">${eur(g.propri)}</span></div>
+        <div class="riga spazio"><span class="riga"><span class="quadretto meta"></span>Metà margine prodotti di Daniele</span><span class="num forte">${eur(g.meta)}</span></div>
+        <details class="tenue piccolo"><summary>Dettagli sui tuoi prodotti</summary><div class="totali">
+          <div><span>Incassato</span><span class="num">${eur(g.propri)}</span></div>
+          <div><span>Costo dei materiali usati</span><span class="num">− ${eur(g.costoPropri)}</span></div>
+          <div><span class="forte">Margine di prodotto</span><span class="num forte">${eur(g.propri - g.costoPropri)}</span></div></div></details></div>
+      <div class="sezione">Ultime vendite · la tua parte</div>
+      <div class="elenco">${g.vendite.slice(0, limite).map(v => `<button class="voce" data-az="vendita" data-id="${esc(v.id)}"><span class="testi"><span class="titolo">${esc(v.nomi.join(', '))}</span>
+          <span class="tenue piccolo">${esc(dataIt(v.data))}${v.numero ? ' · vendita n. ' + v.numero : ''}${v.mercatino && mercatino(v.mercatino) ? ' · ' + esc(mercatino(v.mercatino).nome) : ''}</span></span>
+          <span class="destra"><span class="num forte">${eur(v.quota)}</span></span></button>`).join('') || '<div class="vuoto">Nessuna vendita in questo periodo.</div>'}</div>
+      ${g.vendite.length > limite ? `<button class="btn" data-az="setForm" data-k="limiteG" data-v="${limite + 20}">Mostra altre</button>` : ''}
+      <button class="btn pieno apri" data-az="vai" data-a="debito"><span>Quanto devo a Daniele</span>${ICONE.avanti}</button>
+      <div class="due"><button class="btn" data-az="vai" data-a="spese">Spese e mercatini</button><button class="btn" data-az="vai" data-a="spese" data-tab="resoconti">Resoconti</button></div>`,
+  };
+}
+
+/** Saldo verso Daniele, versamenti/abbuoni e movimenti. Per Natascia è la schermata "Quanto devo a Daniele". */
+function vSaldo() {
   const { ufficiale: sal, inAttesa } = L.saldi(D(), S.sess.coda);
   const etichetta = sal > 0 ? (isN() ? 'Devi a Daniele' : 'Natascia ti deve') : sal < 0 ? 'Credito di Natascia' : 'Siete pari';
   const classe = sal > 0 ? io() : 'pari';
@@ -732,8 +787,9 @@ function vConti() {
   const haIniziale = D().conto.some(m => m.tipo === 'iniziale' && !m.stornato);
   const daVerif = D().vendite.filter(v => v.stato === 'da_verificare').length;
   return {
-    titolo: 'Conti',
+    titolo: isN() ? 'Saldo con Daniele' : 'Conti',
     corpo: `<div class="saldo ${classe}"><span class="forte">${etichetta}</span><span class="cifra num">${eur(Math.abs(sal))}</span>
+      ${isN() ? '<span class="piccolo">Somma delle quote di Daniele, meno versamenti e abbuoni.</span>' : ''}
       ${inAttesa ? `<span class="piccolo">${eur(inAttesa)} di quote in vendite ancora sul telefono: non sono nel saldo.</span>` : ''}
       ${daVerif ? `<span class="piccolo">${daVerif} vendite da verificare: non sono nel saldo.</span>` : ''}</div>
       ${isN() ? `<div class="scheda"><h2>Versamento a Daniele</h2>
@@ -747,7 +803,7 @@ function vConti() {
         ${campo('f-importoTxt', 'Importo (€)', imp, { modo: 'decimal', ridisegna: true })}
         ${campo('f-motivo', 'Motivazione', F('motivo'), { segnaposto: 'Es. regalo per la fiera' })}
         <button class="btn primario" data-az="abbuono" ${S.occupato ? 'disabled' : ''}>Abbuona ${T.parseEuro(imp) > 0 ? eur(T.parseEuro(imp)) : ''}</button></div>`}
-      <div class="due"><button class="btn" data-az="vai" data-a="spese">Spese e mercatini</button><button class="btn" data-az="vai" data-a="spese" data-tab="resoconti">Resoconti</button></div>
+      ${isN() ? '' : '<div class="due"><button class="btn" data-az="vai" data-a="spese">Spese e mercatini</button><button class="btn" data-az="vai" data-a="spese" data-tab="resoconti">Resoconti</button></div>'}
       ${isN() && !haIniziale ? `<details><summary>Saldo iniziale (avvio)</summary><div class="totali" style="gap:10px">
         <div class="tenue piccolo">Quanto dovevi a Daniele prima di usare l'app (negativo se era lui a doverti qualcosa). Si registra una volta sola.</div>
         ${campo('f-iniziale', 'Importo (€)', F('iniziale'), { modo: 'decimal' })}<button class="btn" data-az="saldoIniziale">Registra saldo iniziale</button></div></details>` : ''}
@@ -1085,6 +1141,7 @@ const AZ = {
       e => { S.form = { prodotto: p.id }; avvisa(`${n} × ${L.nomeProdotto(p)} in magazzino a ${eur(e.costoBase)} l'uno. Materiali scaricati una volta.`); });
   },
   // conti
+  periodo: d => { S.form.periodo = d.v; S.form.limiteG = 10; render(); },
   importo: d => { S.form.importoTxt = (Number(d.v) / 100).toFixed(2).replace('.', ','); render(); },
   versamento: () => {
     const v = T.parseEuro(F('importoTxt'));
@@ -1195,6 +1252,7 @@ function vistaCorrente() {
     case 'materiali': return vMateriali();
     case 'produzione': return vProduzione();
     case 'conti': return vConti();
+    case 'debito': return isN() ? vSaldo() : vConti();
     case 'spese': return vSpese();
     case 'profilo': return vProfilo();
     default: return vVendi();

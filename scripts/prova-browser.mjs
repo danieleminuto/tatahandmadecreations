@@ -175,6 +175,11 @@ try {
 
   // conti
   await N.getByRole('navigation').getByRole('button', { name: 'Conti' }).click();
+  await N.getByText('I tuoi guadagni').waitFor();
+  await N.screenshot({ path: shot + '-09-guadagni.png' });
+  const guadagni = await N.locator('.saldo.guadagni .cifra').innerText();
+  ok(/\d/.test(guadagni) && !guadagni.startsWith('0,00'), 'guadagni di Natascia in primo piano: ' + guadagni);
+  await clic(N, 'Quanto devo a Daniele');
   await N.screenshot({ path: shot + '-09-conti.png' });
   const saldo = await N.locator('.saldo .cifra').innerText();
   ok(saldo.includes('3,38'), 'saldo dovuto a Daniele (sconto proporzionale, QD 3,38 €): ' + saldo);

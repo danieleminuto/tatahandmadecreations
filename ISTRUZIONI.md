@@ -87,7 +87,7 @@ La prima volta serve la rete. Poi le vendite funzionano anche senza.
 
 - **Vendi** (Natascia): tocca i prodotti, apri il carrello, scegli sconto e pagamento, **Conferma vendita**. Senza rete la vendita resta sul telefono (in alto si vede *Offline · 1*) e parte da sola quando la rete torna.
 - **Prodotti**: *Materiali* (acquisti e rimanenze), *Produzione* (pezzi fatti), *+ Nuovo prodotto* (Oggetto → Costi → Prezzo).
-- **Conti**: saldo tra voi due, versamenti (Natascia), abbuoni (Daniele), spese, mercatini, resoconti ed esportazione per Excel.
+- **Conti**: Natascia vede prima i suoi guadagni (mese, mese scorso, da sempre) e con **Quanto devo a Daniele** il saldo e i versamenti; Daniele vede il saldo e gli abbuoni. Da lì anche spese, mercatini, resoconti ed esportazione per Excel.
 - **Prima di uscire o cambiare telefono** controlla che non ci siano vendite in attesa: quelle esistono solo sul telefono finché non vengono inviate.
 
 ## Se qualcosa non va

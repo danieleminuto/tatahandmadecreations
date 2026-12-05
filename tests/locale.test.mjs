@@ -62,6 +62,26 @@ test('Resoconto per periodo e mercatino; esclusi i resi', () => {
   assert.equal(dic.spese, 3500);
 });
 
+test('Guadagni di Natascia: suoi prodotti, metà margine di Daniele, resi esclusi', () => {
+  const pz = (P, C, QN) => ({ P, C, QN, QD: P - QN });
+  const d = {
+    vendite: [
+      { id: 'a', numero: 1, data: '2026-11-30', stato: 'contabilizzata', righe: [{ autore: 'N', nome: 'Coniglio', pezzi: [pz(2000, 500, 2000)] }] },
+      { id: 'b', numero: 2, data: '2026-12-02', stato: 'contabilizzata', righe: [
+        { autore: 'N', nome: 'Scaldacollo', pezzi: [pz(2800, 900, 2800), pz(2800, 900, 2800)], resi: [1] },
+        { autore: 'D', nome: 'Drago', pezzi: [pz(1000, 300, 350), pz(1000, 300, 350)] }] },
+      { id: 'c', numero: 3, data: '2026-12-03', stato: 'stornata', righe: [{ autore: 'N', nome: 'Borsa', pezzi: [pz(5000, 1000, 5000)], resi: [0] }] },
+      { id: 'd', data: '2026-12-04', stato: 'da_verificare', righe: [{ autore: 'N', nome: 'Borsa', pezzi: [pz(5000, 1000, 5000)] }] },
+    ],
+  };
+  const dic = L.guadagniNatascia(d, { dal: '2026-12-01', al: '2026-12-31' });
+  assert.deepEqual([dic.propri, dic.costoPropri, dic.meta, dic.totale], [2800, 900, 700, 3500]);
+  assert.deepEqual(dic.vendite.map(v => [v.id, v.quota, v.nomi.join(', ')]), [['b', 3500, 'Scaldacollo, Drago ×2']]);
+  const tutto = L.guadagniNatascia(d);
+  assert.equal(tutto.totale, 5500);
+  assert.deepEqual(tutto.vendite.map(v => v.id), ['b', 'a']);
+});
+
 test('CSV per Excel italiano', () => {
   assert.equal(L.euroCsv(123456), '1234,56');
   assert.equal(L.euroCsv(-5), '-0,05');
